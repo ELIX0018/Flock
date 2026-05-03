@@ -20,8 +20,8 @@ class MainWindow:
         self.current_handler = None
         self.is_processing = False
         
-        self._setup_ui()
         self._setup_styles()
+        self._setup_ui()
 
     def _setup_styles(self):
         style = ttk.Style()
@@ -29,7 +29,16 @@ class MainWindow:
         
         style.configure('Title.TLabel', font=('Microsoft YaHei UI', 14, 'bold'))
         style.configure('Subtitle.TLabel', font=('Microsoft YaHei UI', 10))
-        style.configure('Action.TButton', font=('Microsoft YaHei UI', 10), padding=10)
+        
+        style.configure('Action.TButton', 
+                       font=('Microsoft YaHei UI', 12, 'bold'),
+                       padding=15,
+                       background='#4CAF50',
+                       foreground='white')
+        style.map('Action.TButton',
+                 background=[('active', '#45a049'), ('disabled', '#cccccc')],
+                 foreground=[('disabled', '#999999')])
+        
         style.configure('Browse.TButton', font=('Microsoft YaHei UI', 9), padding=5)
 
     def _setup_ui(self):
@@ -159,29 +168,36 @@ class MainWindow:
         overwrite_check.pack(anchor=tk.W, pady=(10, 0))
         
         action_frame = ttk.Frame(main_frame)
-        action_frame.pack(fill=tk.X, pady=20)
+        action_frame.pack(fill=tk.X, pady=30)
+        
+        button_container = ttk.Frame(action_frame)
+        button_container.pack(expand=True)
         
         self.process_btn = ttk.Button(
-            action_frame,
+            button_container,
             text="开始加密",
             command=self._start_processing,
-            style='Action.TButton'
+            style='Action.TButton',
+            width=20
         )
-        self.process_btn.pack(pady=10)
+        self.process_btn.pack(pady=15)
         
         self.progress_var = tk.DoubleVar()
         self.progress_bar = ttk.Progressbar(
             action_frame,
             variable=self.progress_var,
             maximum=100,
-            mode='determinate'
+            mode='determinate',
+            length=400
         )
-        self.progress_bar.pack(fill=tk.X, pady=(10, 0))
+        self.progress_bar.pack(pady=(10, 0))
         
         self.status_label = ttk.Label(
             main_frame,
-            text="就绪",
-            style='Subtitle.TLabel'
+            text="就绪 - 请选择文件并输入密钥",
+            style='Subtitle.TLabel',
+            foreground='gray',
+            anchor='center'
         )
         self.status_label.pack(fill=tk.X, pady=(10, 0))
         
@@ -199,10 +215,10 @@ class MainWindow:
         operation = self.operation_var.get()
         if operation == "encrypt":
             self.process_btn.config(text="开始加密")
-            self.status_label.config(text="就绪 - 加密模式")
+            self.status_label.config(text="就绪 - 加密模式，请选择文件并输入密钥")
         else:
             self.process_btn.config(text="开始解密")
-            self.status_label.config(text="就绪 - 解密模式")
+            self.status_label.config(text="就绪 - 解密模式，请选择已加密文件并输入密钥")
 
     def _browse_file(self):
         filetypes = [
