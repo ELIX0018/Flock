@@ -159,38 +159,44 @@ class MainWindow:
         )
         output_browse_btn.pack(side=tk.LEFT)
         
+        options_row = ttk.Frame(output_frame)
+        options_row.pack(fill=tk.X, pady=(10, 0))
+        
         self.overwrite_var = tk.BooleanVar(value=False)
         overwrite_check = ttk.Checkbutton(
-            output_frame,
+            options_row,
             text="覆盖已有文件",
             variable=self.overwrite_var
         )
-        overwrite_check.pack(anchor=tk.W, pady=(10, 0))
+        overwrite_check.pack(side=tk.LEFT, anchor=tk.W)
         
-        action_frame = ttk.Frame(main_frame)
-        action_frame.pack(fill=tk.X, pady=30)
-        
-        button_container = ttk.Frame(action_frame)
-        button_container.pack(expand=True)
-        
-        self.process_btn = ttk.Button(
-            button_container,
+        self.process_btn = tk.Button(
+            options_row,
             text="开始加密",
             command=self._start_processing,
-            style='Action.TButton',
-            width=20
+            font=('Microsoft YaHei UI', 11, 'bold'),
+            bg='#4CAF50',
+            fg='white',
+            activebackground='#45a049',
+            activeforeground='white',
+            padx=25,
+            pady=8,
+            relief=tk.RAISED,
+            cursor='hand2'
         )
-        self.process_btn.pack(pady=15)
+        self.process_btn.pack(side=tk.RIGHT, anchor=tk.E, padx=(20, 0))
+        
+        progress_frame = ttk.Frame(main_frame)
+        progress_frame.pack(fill=tk.X, pady=20)
         
         self.progress_var = tk.DoubleVar()
         self.progress_bar = ttk.Progressbar(
-            action_frame,
+            progress_frame,
             variable=self.progress_var,
             maximum=100,
-            mode='determinate',
-            length=400
+            mode='determinate'
         )
-        self.progress_bar.pack(pady=(10, 0))
+        self.progress_bar.pack(fill=tk.X, padx=50)
         
         self.status_label = ttk.Label(
             main_frame,
@@ -199,7 +205,7 @@ class MainWindow:
             foreground='gray',
             anchor='center'
         )
-        self.status_label.pack(fill=tk.X, pady=(10, 0))
+        self.status_label.pack(fill=tk.X, pady=(5, 0))
         
         self._update_ui_for_operation()
 
@@ -214,10 +220,10 @@ class MainWindow:
     def _update_ui_for_operation(self):
         operation = self.operation_var.get()
         if operation == "encrypt":
-            self.process_btn.config(text="开始加密")
+            self.process_btn.config(text="开始加密", bg='#4CAF50', activebackground='#45a049')
             self.status_label.config(text="就绪 - 加密模式，请选择文件并输入密钥")
         else:
-            self.process_btn.config(text="开始解密")
+            self.process_btn.config(text="开始解密", bg='#2196F3', activebackground='#1976D2')
             self.status_label.config(text="就绪 - 解密模式，请选择已加密文件并输入密钥")
 
     def _browse_file(self):
@@ -289,7 +295,7 @@ class MainWindow:
             return
         
         self.is_processing = True
-        self.process_btn.config(state=tk.DISABLED)
+        self.process_btn.config(state=tk.DISABLED, bg='#cccccc', activebackground='#cccccc')
         self.progress_var.set(0)
         
         operation = self.operation_var.get()
@@ -367,7 +373,15 @@ class MainWindow:
             
         finally:
             self.is_processing = False
-            self.root.after(0, lambda: self.process_btn.config(state=tk.NORMAL))
+            operation = self.operation_var.get()
+            if operation == "encrypt":
+                self.root.after(0, lambda: self.process_btn.config(
+                    state=tk.NORMAL, bg='#4CAF50', activebackground='#45a049'
+                ))
+            else:
+                self.root.after(0, lambda: self.process_btn.config(
+                    state=tk.NORMAL, bg='#2196F3', activebackground='#1976D2'
+                ))
 
     def _update_status(self, message: str):
         self.root.after(0, lambda: self.status_label.config(text=message))
